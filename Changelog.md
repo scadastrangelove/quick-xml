@@ -18,7 +18,21 @@
 
 ### Bug Fixes
 
+- [#980]: `NamespaceResolver::resolve_prefix` (and hence every `NsReader`
+  `Start`/`Empty`/`End` event resolved through `read_resolved_event*`) no
+  longer takes O(depth) time per lookup on deeply nested documents. It
+  previously did a reverse linear scan of the entire in-scope `bindings`
+  stack on every call, so a lookup that misses -- the common case for an
+  unprefixed name with no default namespace, or a genuinely undeclared
+  prefix -- cost O(depth), and a full document cost O(depth²). Stacks of up
+  to `SMALL_BINDING_COUNT` (32) bindings keep the previous linear scan;
+  larger ones are backed by a `HashMap` index from prefix to stack
+  positions, maintained incrementally on both push and pop, so lookups stay
+  O(1) average regardless of nesting depth.
+
 ### Misc Changes
+
+[#980]: https://github.com/tafia/quick-xml/issues/980
 
 
 ## 0.41.0 -- 2026-06-29
